@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 
 from config import load_settings
 from ipo import open_asba_ipo_list
-from login import login
+from login import hold_session, login, logout
 
 
 def run() -> None:
@@ -15,7 +15,8 @@ def run() -> None:
         login(page, settings)
         open_asba_ipo_list(page)
 
-        input("On ASBA IPO list. Press Enter to close...")
+        hold_session(page)
+        logout(page)
         browser.close()
 
 

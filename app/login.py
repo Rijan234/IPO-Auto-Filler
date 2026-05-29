@@ -1,8 +1,9 @@
 import re
+import time
 
 from playwright.sync_api import Locator, Page
 
-from config import Settings, URLs
+from config import SESSION_HOLD_SECONDS, Settings, URLs
 
 
 def fill_angular_input(locator: Locator, value: str) -> None:
@@ -64,3 +65,22 @@ def login(page: Page, settings: Settings, urls: URLs = URLs()) -> None:
     )
     login_btn.click()
     wait_for_dashboard(page)
+
+
+def hold_session(page: Page, seconds: int = SESSION_HOLD_SECONDS) -> None:
+    minutes = seconds // 60
+    print(f"Session open for {minutes} minute(s). Browser stays open until logout...")
+    time.sleep(seconds)
+
+
+def logout(page: Page, urls: URLs = URLs()) -> None:
+    logout_btn = page.locator("a, button").filter(has_text=re.compile(r"logout", re.I))
+    if logout_btn.count():
+        logout_btn.first.click()
+        page.wait_for_url(re.compile(r".*/#/login"), timeout=30_000)
+        return
+
+    page.context.clear_cookies()
+    page.goto(urls.login)
+    page.wait_for_selector("#username", state="visible", timeout=30_000)
+    print("Logged out.")

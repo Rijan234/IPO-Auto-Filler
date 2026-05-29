@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 
 BASE_URL = "https://meroshare.cdsc.com.np"
+SESSION_HOLD_SECONDS = 5 * 60
 
 
 @dataclass(frozen=True)
