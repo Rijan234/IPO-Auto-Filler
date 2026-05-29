@@ -1,22 +1,23 @@
 from playwright.sync_api import sync_playwright
 
+from config import load_settings
+from ipo import open_asba_ipo_list
+from login import login
 
-def main():
+
+def run() -> None:
+    settings = load_settings()
+
     with sync_playwright() as p:
-        browser = p.chromium.launch(
-            headless=False
-        )
-
+        browser = p.chromium.launch(headless=False)
         page = browser.new_page()
 
-        page.goto(
-            "https://meroshare.cdsc.com.np/#/login"
-        )
+        login(page, settings)
+        open_asba_ipo_list(page)
 
-        page.wait_for_timeout(10000)
-
+        input("On ASBA IPO list. Press Enter to close...")
         browser.close()
 
 
 if __name__ == "__main__":
-    main()
+    run()
